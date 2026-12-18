@@ -1,0 +1,29 @@
+// ===== Core measures (table: bi_ready_sales) =====
+Total Revenue = SUM(bi_ready_sales[revenue])
+Total Profit  = SUM(bi_ready_sales[profit])
+Orders        = DISTINCTCOUNT(bi_ready_sales[order_id])
+Profit Margin % = DIVIDE([Total Profit], [Total Revenue], 0)
+Avg Order Value = DIVIDE([Total Revenue], [Orders], 0)
+Customers     = DISTINCTCOUNT(bi_ready_sales[customer_id])
+
+// ===== Time intelligence (needs the Calendar table) =====
+Revenue LY   = CALCULATE([Total Revenue], SAMEPERIODLASTYEAR('Calendar'[Date]))
+YoY Growth % = DIVIDE([Total Revenue] - [Revenue LY], [Revenue LY])
+Revenue YTD  = TOTALYTD([Total Revenue], 'Calendar'[Date])
+Revenue MTD  = TOTALMTD([Total Revenue], 'Calendar'[Date])
+
+// ===== Ranking / insights =====
+Top Category =
+    VAR t = TOPN(1, VALUES(bi_ready_sales[category]), [Total Revenue], DESC)
+    RETURN CONCATENATEX(t, bi_ready_sales[category], ", ")
+
+Revenue Rank by City = RANKX(ALL(bi_ready_sales[city]), [Total Revenue], , DESC)
+
+Loss Orders % =
+    DIVIDE(CALCULATE([Orders], bi_ready_sales[profit] < 0), [Orders], 0)
+
+High Discount Revenue =
+    CALCULATE([Total Revenue], bi_ready_sales[discount] >= 0.15)
+
+// ===== Dynamic title =====
+Page Title = "Revenue: " & FORMAT([Total Revenue], "#,##0") & " | Margin: " & FORMAT([Profit Margin %], "0.0%")
