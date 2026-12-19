@@ -1,55 +1,31 @@
-# Power BI Dashboard: Business Insights
+# Retail Business Insights Dashboard (Power BI)
 
-_Author: Pavithra Menon_
+![Executive Summary](page1.png)
+![Customer Insights](page2.png)
 
-> **Important:** `.pbix` files can only be created in Power BI Desktop (Windows, free). This folder has the data,
-> the full DAX measure library and a page-by-page build guide. Build it, then add `Retail_Dashboard.pbix`
-> and a `dashboard.png` screenshot to this folder before pushing to GitHub.
+## Objective
+Show where revenue and profit come from across products, cities, customers and discounts.
 
-**Screenshot:** `![Dashboard](dashboard.png)`
+## Data
+`../data/bi_ready_sales.csv`: 5,000 synthetic orders (2024-2025) joined with customer details.
 
-## 1) Load data
-Home -> Get Data -> Text/CSV -> `../data/bi_ready_sales.csv` -> **Transform Data** (Power Query):
-- Check types: `order_date` = Date, `revenue/cost/profit/unit_price` = Fixed decimal, `discount` = Percentage
-- Remove nothing - data is already clean (see project 02 for cleaning steps)
-- Close & Apply
+## What it includes
+- A Calendar table with a date relationship, and a DAX measure library in `measures.dax`
+- KPI cards, monthly revenue by year, and category and city charts
+- Region x category profit-margin matrix with colour scale
+- Revenue by age group and gender, payment-mode share, and discount level vs margin
+- Slicers for year, region and category, synced across pages
 
-## 2) Date table (needed for time intelligence)
-Modeling -> New Table:
-```DAX
-Calendar =
-ADDCOLUMNS(
-    CALENDAR(DATE(2024,1,1), DATE(2025,12,31)),
-    "Year", YEAR([Date]),
-    "Month Num", MONTH([Date]),
-    "Month", FORMAT([Date], "MMM"),
-    "Quarter", "Q" & QUARTER([Date])
-)
-```
-Then Model view: `Calendar[Date]` -> `bi_ready_sales[order_date]` (one-to-many). Mark as date table.
+## Key insights
+- Electronics generates about 58% of total revenue (about 1.51M of 2.61M).
+- Margin falls as discounts rise: about 34% with no discount, 28.5% with a low discount and 21% with a high discount.
+- Margins are similar across regions and categories (about 27% to 31%), so discount level is the main driver of margin differences.
+- Customers aged 50+ bring in the most revenue.
+- Chennai is the top city by revenue.
+- Payment modes each account for about 20% of revenue.
+- Overall margin is 29.6% on 2.61M revenue and 5,000 orders.
 
-## 3) Measures (see `measures.dax` for the full list)
-Total Revenue, Total Profit, Profit Margin %, Orders, AOV, Revenue LY, YoY Growth %, Revenue YTD, Top Category.
+## Tools
+Power BI Desktop, DAX, Power Query
 
-## 4) Report pages
-**Page 1 - Executive Summary**
-- 4 KPI cards: Total Revenue, Total Profit, Profit Margin %, Orders
-- Line chart: `Calendar[Month]` x Total Revenue (+ Revenue LY as 2nd line)
-- Clustered bar: Revenue by Category
-- Map / filled map: Revenue by `city`
-- Slicers: Year, Region, Category
-
-**Page 2 - Customer & Product Insights**
-- Stacked column: Revenue by `age_group` split by `gender`
-- Matrix: Region (rows) x Category (columns), values = Profit Margin %, conditional formatting (colour scale)
-- Donut: Payment mode share
-- Scatter: avg discount vs margin by category
-
-**Page 3 - Drill-through (optional)**: right-click a city -> drill through to order-level table.
-
-## 5) Polish checklist
-- [ ] Consistent theme (View -> Themes), max 2 fonts
-- [ ] Alt text + titles on every visual
-- [ ] Sync slicers across pages
-- [ ] Bookmarks / navigation buttons between pages
-- [ ] Publish to Power BI Service and grab a screenshot (publish-to-web needs an org account; a screenshot is fine)
+**Author:** Pavithra Menon · pavithramenon2002@gmail.com
